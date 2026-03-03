@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVAYA VOSTOK — TFN Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #080808;
+    --bg2: #0e0e0e;
+    --grid: rgba(180,20,20,0.07);
+    --line: rgba(200,30,30,0.55);
+    --line-dim: rgba(160,20,20,0.3);
+    --accent: #cc1111;
+    --accent-bright: #e82020;
+    --accent2: #ffffff;
+    --text: #c8c8c8;
+    --label: #ffffff;
+    --dim: rgba(200,200,200,0.45);
+    --room: rgba(180,10,10,0.07);
+    --room-border: rgba(200,30,30,0.35);
+    --red-glow: rgba(200,20,20,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 30px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    border-bottom: 1px solid var(--line-dim);
+    padding-bottom: 30px;
+    position: relative;
+  }
+  .header-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 20px var(--red-glow);
+    display: block;
+    margin: 0 auto 14px;
+    object-fit: cover;
+  }
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 40px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 8px;
+    text-shadow: 0 0 30px var(--red-glow), 0 0 2px rgba(255,255,255,0.3);
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .meta-item span { color: var(--accent-bright); }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: var(--accent-bright);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .blueprint-wrap {
+    background: rgba(10,4,4,0.9);
+    border: 1px solid var(--line-dim);
+    border-radius: 4px;
+    padding: 30px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .blueprint-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    );
+    pointer-events: none;
+  }
+
+  .compass {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 11px;
+    color: var(--dim);
+    text-align: center;
+  }
+  .compass .arrow { font-size: 20px; color: var(--accent-bright); display: block; }
+
+  .topdown-svg, .sideview-svg { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
+
+  .cross-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .legend-item {
+    background: var(--room);
+    border: 1px solid var(--room-border);
+    border-radius: 3px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .legend-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 24px;
+  }
+  .legend-title { color: #ffffff; font-size: 12px; margin-bottom: 2px; }
+  .legend-desc { color: var(--dim); font-size: 11px; line-height: 1.5; }
+
+  .deck-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 40px;
+  }
+  .deck-table th {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent-bright);
+    border-bottom: 1px solid var(--line-dim);
+    padding: 10px 14px;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .deck-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(180,20,20,0.1);
+    color: var(--text);
+  }
+  .deck-table tr:hover td { background: rgba(180,10,10,0.05); }
+  .deck-label { font-family: 'Orbitron', monospace; font-size: 11px; color: var(--accent-bright); }
+  .deck-sec { color: #ffffff; }
+
+  .note-box {
+    background: rgba(180,10,10,0.06);
+    border: 1px solid rgba(200,20,20,0.35);
+    border-radius: 3px;
+    padding: 14px 18px;
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.7;
+    margin-bottom: 30px;
+  }
+  .note-box strong { color: var(--accent-bright); }
+
+  .footer {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(180,20,20,0.3);
+    border-top: 1px solid var(--line-dim);
+    padding-top: 20px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <img class="header-logo" src="/mnt/user-data/uploads/tfnnobg.png" alt="TFN Logo" onerror="this.style.display='none'"/>
+    <div class="header-tag">Task Force Nightwire · Classified Tactical Document · Series NV-01</div>
+    <h1>NOVAYA VOSTOK</h1>
+    <div class="header-sub">General Cargo / Multi-Purpose Vessel — Full Structural Blueprint</div>
+    <div class="meta-row">
+      <div>CLASSIFICATION: <span>GENERAL CARGO</span></div>
+      <div>HULL: <span>NV-2025</span></div>
+      <div>DECKS: <span>4 SURFACE + 2–3 SUB-SURFACE</span></div>
+      <div>ORIENTATION: <span>STARBOARD=NORTH</span></div>
+    </div>
+  </div>
+
+  <!-- TOP-DOWN VIEW -->
+  <div class="section-title">01 — Top-Down Deck Plan (Surface Level)</div>
+  <div class="blueprint-wrap">
+    <div class="compass"><span class="arrow">↑</span>NORTH</div>
+    <svg class="topdown-svg" viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        .bl { stroke:#cc1111; stroke-width:1.2; fill:none; }
+        .bl-dim { stroke:rgba(180,20,20,0.35); stroke-width:0.8; fill:none; }
+        .fill-room { fill:rgba(180,10,10,0.1); stroke:rgba(200,30,30,0.4); stroke-width:0.8; }
+        .fill-cb { fill:rgba(60,60,80,0.35); stroke:rgba(100,100,130,0.5); stroke-width:0.6; }
+        .fill-cr { fill:rgba(130,20,20,0.35); stroke:rgba(180,40,40,0.5); stroke-width:0.6; }
+        .lbl { fill:#ffffff; font-family:'Share Tech Mono',monospace; font-size:9px; }
+        .lbl-lg { fill:#e82020; font-family:'Orbitron',monospace; font-size:8px; font-weight:700; letter-spacing:1px; }
+        .lbl-dim { fill:rgba(200,200,200,0.45); font-family:'Share Tech Mono',monospace; font-size:8px; }
+        .dim-line { stroke:rgba(160,20,20,0.2); stroke-width:0.6; fill:none; stroke-dasharray:2,4; }
+        .underground { fill:rgba(100,10,10,0.15); stroke:rgba(160,20,20,0.3); stroke-width:0.8; stroke-dasharray:4,3; }
+      </style></defs>
+
+      <!-- Hull outline -->
+      <path class="bl" d="M 30,60 L 820,60 Q 860,60 860,160 Q 860,260 820,260 L 30,260 Q 10,260 10,220 L 10,100 Q 10,60 30,60 Z"/>
+      <path class="bl-dim" d="M 45,72 L 810,72 Q 845,72 845,160 Q 845,248 810,248 L 45,248 Q 26,248 26,220 L 26,100 Q 26,72 45,72 Z"/>
+      <line class="dim-line" x1="10" y1="160" x2="860" y2="160"/>
+      <text class="lbl-dim" x="15" y="157">CL</text>
+
+      <!-- STERN SUPERSTRUCTURE -->
+      <rect class="fill-room" x="30" y="82" width="140" height="196" rx="3"/>
+      <rect class="fill-room" x="38" y="192" width="124" height="80"/>
+      <text class="lbl" x="55" y="236">ENTRANCE / LOBBY</text>
+      <text class="lbl-dim" x="55" y="248">Deck 4 — leads below</text>
+      <rect class="fill-room" x="38" y="142" width="124" height="48"/>
+      <text class="lbl" x="55" y="163">CONTROL / RADAR</text>
+      <text class="lbl-dim" x="55" y="174">Deck 3</text>
+      <rect class="fill-room" x="52" y="100" width="96" height="40"/>
+      <text class="lbl" x="63" y="123">BRIDGE</text>
+      <text class="lbl-dim" x="63" y="133">Deck 2</text>
+      <ellipse cx="62" cy="90" rx="10" ry="10" fill="rgba(40,40,40,0.7)" stroke="#888" stroke-width="0.8"/>
+      <text class="lbl-dim" x="44" y="88">FUNNEL</text>
+      <text class="lbl-lg" x="38" y="96">STERN TOWER</text>
+
+      <text fill="#e82020" font-family="Share Tech Mono,monospace" font-size="8" x="2" y="155" transform="rotate(-90,2,155)">STERN (W)</text>
+
+      <!-- CARGO HOLDS -->
+      <rect class="fill-cb" x="200" y="84" width="130" height="75" rx="2"/>
+      <text class="lbl" x="218" y="118">HOLD A</text>
+      <text class="lbl-dim" x="218" y="130">BLUE CONTAINERS</text>
+      <rect class="fill-cb" x="200" y="161" width="130" height="75" rx="2"/>
+      <text class="lbl" x="218" y="196">HOLD A</text>
+      <text class="lbl-dim" x="218" y="208">BLUE CONTAINERS</text>
+
+      <line class="bl" x1="265" y1="72" x2="265" y2="238"/>
+      <circle cx="265" cy="72" r="5" fill="rgba(180,20,20,0.3)" stroke="#cc1111" stroke-width="1"/>
+      <text class="lbl-dim" x="270" y="70">CRANE A</text>
+
+      <rect class="fill-cr" x="360" y="84" width="160" height="80" rx="2"/>
+      <text class="lbl" x="380" y="122">HOLD B</text>
+      <text class="lbl-dim" x="380" y="134">RED CONTAINERS</text>
+      <rect class="fill-cr" x="360" y="164" width="160" height="72" rx="2"/>
+      <text class="lbl" x="380" y="198">HOLD B</text>
+      <text class="lbl-dim" x="380" y="210">RED CONTAINERS</text>
+
+      <line class="bl" x1="440" y1="72" x2="440" y2="248"/>
+      <circle cx="440" cy="72" r="5" fill="rgba(180,20,20,0.3)" stroke="#cc1111" stroke-width="1"/>
+      <text class="lbl-dim" x="445" y="70">CRANE B</text>
+
+      <rect class="fill-cb" x="550" y="84" width="160" height="75" rx="2"/>
+      <text class="lbl" x="568" y="118">HOLD C</text>
+      <text class="lbl-dim" x="568" y="130">MIXED CONTAINERS</text>
+      <rect class="fill-cb" x="550" y="161" width="160" height="75" rx="2"/>
+      <text class="lbl" x="568" y="196">HOLD C</text>
+      <text class="lbl-dim" x="568" y="208">MIXED CONTAINERS</text>
+
+      <rect fill="rgba(180,10,10,0.05)" stroke="rgba(180,20,20,0.2)" stroke-width="0.6" x="200" y="155" width="510" height="8"/>
+      <text class="lbl-dim" x="380" y="162">CENTERLINE WALKWAY</text>
+
+      <!-- BOW SUPERSTRUCTURE -->
+      <rect class="fill-room" x="730" y="95" width="120" height="130" rx="3"/>
+      <rect class="fill-room" x="738" y="103" width="104" height="52"/>
+      <text class="lbl" x="750" y="126">BRIDGE /</text>
+      <text class="lbl" x="750" y="138">CONTROL RM</text>
+      <text class="lbl-dim" x="750" y="149">Deck 1</text>
+      <rect class="fill-room" x="738" y="157" width="104" height="60"/>
+      <text class="lbl" x="750" y="180">ENTRANCE</text>
+      <text class="lbl-dim" x="750" y="192">leads 2–3 decks below</text>
+      <text class="lbl-lg" x="742" y="100">BOW TOWER</text>
+
+      <text fill="#e82020" font-family="Share Tech Mono,monospace" font-size="8" x="862" y="163">NORTH (BOW)</text>
+
+      <rect class="bl-dim" x="170" y="78" width="6" height="164" rx="1"/>
+      <rect class="bl-dim" x="710" y="95" width="6" height="130" rx="1"/>
+
+      <text class="lbl-dim" x="400" y="268">PORT SIDE (SOUTH)</text>
+      <text class="lbl-dim" x="390" y="58">STARBOARD SIDE (NORTH)</text>
+
+      <!-- Dimension lines -->
+      <line stroke="rgba(200,30,30,0.35)" stroke-width="0.6" x1="10" y1="290" x2="860" y2="290"/>
+      <line stroke="rgba(200,30,30,0.35)" stroke-width="0.6" x1="10" y1="286" x2="10" y2="294"/>
+      <line stroke="rgba(200,30,30,0.35)" stroke-width="0.6" x1="860" y1="286" x2="860" y2="294"/>
+      <text fill="rgba(200,30,30,0.6)" font-family="Share Tech Mono,monospace" font-size="9" x="395" y="302">OVERALL LENGTH (L.O.A.)</text>
+    </svg>
+  </div>
+
+  <!-- PROFILE VIEW -->
+  <div class="section-title">02 — Port-Side Profile View</div>
+  <div class="blueprint-wrap">
+    <svg class="sideview-svg" viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        .pbl { stroke:#cc1111; stroke-width:1.2; fill:none; }
+        .pbl-dim { stroke:rgba(160,20,20,0.3); stroke-width:0.7; fill:none; }
+        .pfr { fill:rgba(180,10,10,0.09); stroke:rgba(200,30,30,0.35); stroke-width:0.8; }
+        .pfc-b { fill:rgba(50,50,70,0.3); stroke:rgba(80,80,110,0.5); stroke-width:0.6; }
+        .pfc-r { fill:rgba(120,20,20,0.3); stroke:rgba(180,40,40,0.5); stroke-width:0.6; }
+        .plbl { fill:#ffffff; font-family:'Share Tech Mono',monospace; font-size:9px; }
+        .plbl-dim { fill:rgba(200,200,200,0.45); font-family:'Share Tech Mono',monospace; font-size:8px; }
+        .pnum { fill:#e82020; font-family:'Orbitron',monospace; font-size:14px; font-weight:700; }
+        .pwl { stroke:rgba(120,30,30,0.5); stroke-width:1; stroke-dasharray:6,3; fill:none; }
+        .pug { fill:rgba(80,10,10,0.15); stroke:rgba(140,20,20,0.3); stroke-width:0.8; stroke-dasharray:4,3; }
+      </style></defs>
+
+      <path class="pbl" d="M 50,180 L 800,180 Q 840,180 850,170 L 855,155 Q 858,140 840,130 L 820,120 L 800,115 L 50,115 Q 30,115 20,130 L 15,155 Q 12,168 20,178 L 50,180 Z"/>
+      <path fill="rgba(80,15,15,0.3)" stroke="rgba(140,30,30,0.4)" stroke-width="0.8"
+        d="M 50,180 L 800,180 L 800,200 Q 750,215 400,215 Q 100,215 50,200 Z"/>
+      <text class="plbl-dim" x="360" y="212">ANTI-FOULING HULL — BELOW WATERLINE</text>
+
+      <line class="pwl" x1="15" y1="185" x2="858" y2="185"/>
+      <text fill="rgba(120,30,30,0.7)" font-family="Share Tech Mono,monospace" font-size="8" x="20" y="182">WL</text>
+      <line stroke="rgba(160,20,20,0.3)" stroke-width="0.7" x1="20" y1="115" x2="840" y2="115"/>
+
+      <!-- STERN TOWER -->
+      <rect class="pfr" x="30" y="78" width="140" height="37"/>
+      <text class="plbl" x="48" y="93">LOBBY / ENTRANCE</text>
+      <text class="plbl-dim" x="48" y="104">DECK 4</text>
+      <text class="pnum" x="155" y="98">4</text>
+
+      <rect class="pfr" x="48" y="47" width="108" height="31"/>
+      <text class="plbl" x="62" y="60">CONTROL / RADAR</text>
+      <text class="plbl-dim" x="62" y="71">DECK 3</text>
+      <text class="pnum" x="140" y="66">3</text>
+
+      <rect class="pfr" x="62" y="22" width="80" height="25"/>
+      <text class="plbl" x="74" y="33">BRIDGE</text>
+      <text class="plbl-dim" x="74" y="43">DECK 2</text>
+      <text class="pnum" x="128" y="38">2</text>
+
+      <rect class="pfr" x="76" y="8" width="52" height="14"/>
+      <text class="plbl" x="82" y="18">TOP DK</text>
+      <text class="pnum" x="114" y="17">1</text>
+
+      <rect fill="rgba(30,30,30,0.7)" stroke="#666" stroke-width="0.8" x="38" y="10" width="22" height="50" rx="2"/>
+      <text class="plbl-dim" x="24" y="9">FUNNEL</text>
+
+      <!-- Sub-decks stern -->
+      <rect class="pug" x="30" y="115" width="140" height="30"/>
+      <text class="plbl-dim" x="48" y="128">SUB-DECK A (U1)</text>
+      <rect class="pug" x="30" y="145" width="140" height="30"/>
+      <text class="plbl-dim" x="48" y="162">SUB-DECK B (U2)</text>
+      <line stroke="rgba(200,30,30,0.5)" stroke-width="1" stroke-dasharray="2,2" x1="100" y1="115" x2="100" y2="175"/>
+      <text fill="rgba(200,30,30,0.55)" font-family="Share Tech Mono,monospace" font-size="7" x="103" y="140">STAIR / LADDER</text>
+      <text fill="rgba(200,30,30,0.55)" font-family="Share Tech Mono,monospace" font-size="7" x="103" y="148">ACCESS UNKNOWN</text>
+
+      <!-- CARGO -->
+      <rect class="pfc-b" x="180" y="80" width="50" height="35"/>
+      <rect class="pfc-b" x="232" y="80" width="50" height="35"/>
+      <rect class="pfc-r" x="360" y="70" width="50" height="45"/>
+      <rect class="pfc-r" x="412" y="70" width="50" height="45"/>
+      <rect class="pfc-r" x="360" y="92" width="102" height="23"/>
+      <rect class="pfc-b" x="530" y="80" width="50" height="35"/>
+      <rect class="pfc-b" x="582" y="80" width="50" height="35"/>
+      <text class="plbl-dim" x="195" y="72">HOLD A</text>
+      <text class="plbl-dim" x="368" y="66">HOLD B</text>
+      <text class="plbl-dim" x="545" y="72">HOLD C</text>
+
+      <!-- Cranes -->
+      <line class="pbl" x1="290" y1="10" x2="290" y2="115"/>
+      <line class="pbl" x1="290" y1="25" x2="340" y2="50"/>
+      <line class="pbl" x1="340" y1="50" x2="290" y2="60"/>
+      <circle cx="290" cy="10" r="4" fill="none" stroke="#cc1111" stroke-width="1"/>
+      <text class="plbl-dim" x="294" y="8">CRANE A</text>
+
+      <line class="pbl" x1="480" y1="10" x2="480" y2="115"/>
+      <line class="pbl" x1="480" y1="25" x2="530" y2="50"/>
+      <line class="pbl" x1="530" y1="50" x2="480" y2="60"/>
+      <circle cx="480" cy="10" r="4" fill="none" stroke="#cc1111" stroke-width="1"/>
+      <text class="plbl-dim" x="484" y="8">CRANE B</text>
+
+      <!-- BOW TOWER -->
+      <rect class="pfr" x="680" y="80" width="140" height="35"/>
+      <text class="plbl" x="700" y="93">ENTRANCE / LOBBY</text>
+      <text class="plbl-dim" x="700" y="105">BOW DECK</text>
+      <text class="pnum" x="808" y="98">2</text>
+
+      <rect class="pfr" x="700" y="54" width="100" height="26"/>
+      <text class="plbl" x="718" y="65">BRIDGE / CTRL</text>
+      <text class="plbl-dim" x="718" y="75">BOW DECK 1</text>
+      <text class="pnum" x="788" y="70">1</text>
+
+      <line class="pbl" x1="750" y1="10" x2="750" y2="54"/>
+      <path fill="none" stroke="#cc1111" stroke-width="0.8" d="M 742,14 L 758,14 M 744,18 L 756,18"/>
+      <text class="plbl-dim" x="754" y="10">RADAR</text>
+
+      <!-- Sub-decks bow -->
+      <rect class="pug" x="680" y="115" width="140" height="25"/>
+      <text class="plbl-dim" x="698" y="128">SUB-DECK A (U1)</text>
+      <rect class="pug" x="680" y="140" width="140" height="25"/>
+      <text class="plbl-dim" x="698" y="153">SUB-DECK B (U2)</text>
+      <rect x="680" y="165" width="140" height="15" fill="rgba(60,10,10,0.1)" stroke="rgba(120,20,20,0.2)" stroke-width="0.6" stroke-dasharray="2,4"/>
+      <text class="plbl-dim" x="698" y="175">SUB-DECK C (U3) — POSSIBLE</text>
+
+      <line stroke="rgba(200,30,30,0.5)" stroke-width="1" stroke-dasharray="2,2" x1="750" y1="115" x2="750" y2="180"/>
+      <text fill="rgba(200,30,30,0.55)" font-family="Share Tech Mono,monospace" font-size="7" x="753" y="148">STAIR / ACCESS UNKNOWN</text>
+
+      <text fill="#e82020" font-family="Share Tech Mono,monospace" font-size="9" x="22" y="110">◄ STERN (W)</text>
+      <text fill="#e82020" font-family="Share Tech Mono,monospace" font-size="9" x="800" y="110">BOW (N) ►</text>
+    </svg>
+  </div>
+
+  <!-- CROSS-SECTIONS -->
+  <div class="section-title">03 — Vertical Cross-Section (Stern Tower & Bow Tower)</div>
+  <div class="cross-grid">
+
+    <div class="blueprint-wrap">
+      <div class="section-title" style="font-size:10px;">STERN TOWER — Section A-A</div>
+      <svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:320px;display:block;margin:auto;">
+        <defs><style>
+          .sc { fill:rgba(180,10,10,0.1); stroke:rgba(200,30,30,0.4); stroke-width:0.8; }
+          .sc-u { fill:rgba(80,10,10,0.15); stroke:rgba(140,20,20,0.3); stroke-width:0.8; stroke-dasharray:4,3; }
+          .sl { fill:#ffffff; font-family:'Share Tech Mono',monospace; font-size:9px; }
+          .sn { fill:#e82020; font-family:'Orbitron',monospace; font-size:13px; font-weight:700; }
+          .sd { fill:rgba(200,200,200,0.4); font-family:'Share Tech Mono',monospace; font-size:8px; }
+          .sv { stroke:#cc1111; stroke-width:1; fill:none; }
+        </style></defs>
+
+        <rect class="sv" x="40" y="10" width="240" height="220"/>
+
+        <rect class="sc" x="80" y="10" width="160" height="40"/>
+        <text class="sl" x="108" y="26">TOP / WHEELHOUSE</text>
+        <text class="sd" x="108" y="38">Deck 1 — Navigation</text>
+        <text class="sn" x="46" y="34">1</text>
+
+        <rect class="sc" x="60" y="50" width="200" height="45"/>
+        <text class="sl" x="100" y="68">BRIDGE</text>
+        <text class="sd" x="100" y="80">Deck 2 — Navigation &amp; Comms</text>
+        <text class="sn" x="46" y="78">2</text>
+
+        <rect class="sc" x="40" y="95" width="240" height="50"/>
+        <text class="sl" x="90" y="115">CONTROL ROOM</text>
+        <text class="sd" x="90" y="128">Deck 3 — Radar / Ship controls</text>
+        <text class="sn" x="46" y="124">3</text>
+
+        <rect class="sc" x="40" y="145" width="240" height="55"/>
+        <text class="sl" x="90" y="165">ENTRANCE / LOBBY</text>
+        <text class="sd" x="90" y="178">Deck 4 — Main access point</text>
+        <text class="sd" x="90" y="190">Stairs lead below ↓</text>
+        <text class="sn" x="46" y="182">4</text>
+
+        <line stroke="rgba(180,30,30,0.6)" stroke-width="1.2" x1="40" y1="200" x2="280" y2="200"/>
+        <text class="sd" x="140" y="196">MAIN DECK</text>
+
+        <rect class="sc-u" x="40" y="200" width="240" height="40"/>
+        <text class="sl" x="90" y="218">SUB-DECK U1</text>
+        <text class="sd" x="90" y="230">Unknown — eng. / storage</text>
+
+        <rect class="sc-u" x="40" y="240" width="240" height="38"/>
+        <text class="sl" x="90" y="258">SUB-DECK U2</text>
+        <text class="sd" x="90" y="270">Unknown — deeper hold</text>
+
+        <line stroke="rgba(200,30,30,0.6)" stroke-width="1" stroke-dasharray="3,2" x1="180" y1="145" x2="180" y2="278"/>
+        <text fill="rgba(200,30,30,0.55)" font-family="Share Tech Mono,monospace" font-size="7" x="183" y="225">VERT. ACCESS</text>
+
+        <rect fill="rgba(30,30,30,0.6)" stroke="#666" stroke-width="0.8" x="50" y="0" width="20" height="46" rx="2"/>
+        <text class="sd" x="24" y="10">FUNNEL</text>
+
+        <line stroke="rgba(100,20,20,0.5)" stroke-width="1" stroke-dasharray="5,3" x1="30" y1="262" x2="300" y2="262"/>
+        <text fill="rgba(100,20,20,0.6)" font-family="Share Tech Mono,monospace" font-size="8" x="282" y="260">WL</text>
+      </svg>
+    </div>
+
+    <div class="blueprint-wrap">
+      <div class="section-title" style="font-size:10px;">BOW TOWER — Section B-B</div>
+      <svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:320px;display:block;margin:auto;">
+        <defs><style>
+          .bc { fill:rgba(180,10,10,0.1); stroke:rgba(200,30,30,0.4); stroke-width:0.8; }
+          .bc-u { fill:rgba(80,10,10,0.15); stroke:rgba(140,20,20,0.3); stroke-width:0.8; stroke-dasharray:4,3; }
+          .bc-u3 { fill:rgba(50,5,5,0.1); stroke:rgba(100,15,15,0.2); stroke-width:0.6; stroke-dasharray:2,4; }
+          .bl2 { fill:#ffffff; font-family:'Share Tech Mono',monospace; font-size:9px; }
+          .bn { fill:#e82020; font-family:'Orbitron',monospace; font-size:13px; font-weight:700; }
+          .bd { fill:rgba(200,200,200,0.4); font-family:'Share Tech Mono',monospace; font-size:8px; }
+          .bv { stroke:#cc1111; stroke-width:1; fill:none; }
+        </style></defs>
+
+        <rect class="bv" x="40" y="40" width="240" height="200"/>
+
+        <line stroke="#cc1111" stroke-width="1" x1="160" y1="0" x2="160" y2="40"/>
+        <path fill="none" stroke="#cc1111" stroke-width="0.8" d="M 148,6 L 172,6 M 150,12 L 170,12"/>
+        <text class="bd" x="164" y="8">RADAR MAST</text>
+
+        <rect class="bc" x="60" y="40" width="200" height="55"/>
+        <text class="bl2" x="98" y="60">BRIDGE / CONTROL</text>
+        <text class="bd" x="98" y="73">Deck 1 — Navigation, Comms</text>
+        <text class="bd" x="98" y="83">Server Room (possible)</text>
+        <text class="bn" x="46" y="74">1</text>
+
+        <rect class="bc" x="40" y="95" width="240" height="55"/>
+        <text class="bl2" x="88" y="115">ENTRANCE / LOBBY</text>
+        <text class="bd" x="88" y="128">Deck 2 — Main access point</text>
+        <text class="bd" x="88" y="140">Stairs lead below ↓</text>
+        <text class="bn" x="46" y="128">2</text>
+
+        <line stroke="rgba(180,30,30,0.6)" stroke-width="1.2" x1="40" y1="150" x2="280" y2="150"/>
+        <text class="bd" x="140" y="146">MAIN DECK</text>
+
+        <rect class="bc-u" x="40" y="150" width="240" height="42"/>
+        <text class="bl2" x="88" y="168">SUB-DECK U1</text>
+        <text class="bd" x="88" y="180">Crew quarters / machinery?</text>
+
+        <rect class="bc-u" x="40" y="192" width="240" height="42"/>
+        <text class="bl2" x="88" y="210">SUB-DECK U2</text>
+        <text class="bd" x="88" y="222">Storage / engineering</text>
+
+        <rect class="bc-u3" x="40" y="234" width="240" height="24"/>
+        <text fill="rgba(200,200,200,0.4)" font-family="Share Tech Mono,monospace" font-size="8" x="88" y="246">SUB-DECK U3 (POSSIBLE)</text>
+
+        <line stroke="rgba(200,30,30,0.6)" stroke-width="1" stroke-dasharray="3,2" x1="180" y1="95" x2="180" y2="258"/>
+        <text fill="rgba(200,30,30,0.55)" font-family="Share Tech Mono,monospace" font-size="7" x="183" y="185">VERT. ACCESS</text>
+
+        <line stroke="rgba(100,20,20,0.5)" stroke-width="1" stroke-dasharray="5,3" x1="30" y1="248" x2="300" y2="248"/>
+        <text fill="rgba(100,20,20,0.6)" font-family="Share Tech Mono,monospace" font-size="8" x="282" y="246">WL</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DECK REGISTER -->
+  <div class="section-title">04 — Deck Register</div>
+  <table class="deck-table">
+    <thead>
+      <tr>
+        <th>Deck ID</th>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Compartments / Function</th>
+        <th>Access</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="deck-label">S-D1</span></td><td><span class="deck-sec">Wheelhouse Top</span></td><td>Stern Tower, Top</td><td>Navigation dome, radar, topmost observation</td><td>Internal stair from Deck 2</td></tr>
+      <tr><td><span class="deck-label">S-D2</span></td><td><span class="deck-sec">Bridge Deck</span></td><td>Stern Tower, Level 2</td><td>Ship's bridge, communications, officer quarters</td><td>External walkway + internal stair</td></tr>
+      <tr><td><span class="deck-label">S-D3</span></td><td><span class="deck-sec">Control / Radar Deck</span></td><td>Stern Tower, Level 3</td><td>Ship controls, radar console, engine telegraph</td><td>Stair from Deck 4</td></tr>
+      <tr><td><span class="deck-label">S-D4</span></td><td><span class="deck-sec">Entrance / Main Stern</span></td><td>Stern Tower, Level 4</td><td>Lobby, crew access, stair to subdecks</td><td>Main deck gangway</td></tr>
+      <tr><td><span class="deck-label">S-U1</span></td><td><span class="deck-sec">Stern Sub-Deck 1</span></td><td>Below main deck, Stern</td><td>Engine room / crew quarters (presumed)</td><td>From S-D4 — route unconfirmed</td></tr>
+      <tr><td><span class="deck-label">S-U2</span></td><td><span class="deck-sec">Stern Sub-Deck 2</span></td><td>Below S-U1, Stern</td><td>Deep storage / bilge level (presumed)</td><td>Continuation from S-U1 — unconfirmed</td></tr>
+      <tr><td><span class="deck-label">MAIN</span></td><td><span class="deck-sec">Main Cargo Deck</span></td><td>Mid-ship, full length</td><td>Cargo holds A/B/C, crane masts, walkways</td><td>Open deck — gangways both ends</td></tr>
+      <tr><td><span class="deck-label">B-D1</span></td><td><span class="deck-sec">Bow Bridge</span></td><td>Bow Tower, Level 1</td><td>Control room, bridge, navigation — possible server room</td><td>External walkway + internal stair</td></tr>
+      <tr><td><span class="deck-label">B-D2</span></td><td><span class="deck-sec">Bow Entrance</span></td><td>Bow Tower, Level 2</td><td>Lobby, entrance, life rings, access to subdecks</td><td>Main deck gangway</td></tr>
+      <tr><td><span class="deck-label">B-U1</span></td><td><span class="deck-sec">Bow Sub-Deck 1</span></td><td>Below main deck, Bow</td><td>Unknown — crew / forward storage</td><td>From B-D2 — unconfirmed</td></tr>
+      <tr><td><span class="deck-label">B-U2</span></td><td><span class="deck-sec">Bow Sub-Deck 2</span></td><td>Below B-U1, Bow</td><td>Unknown — deeper storage / chain locker</td><td>Continuation from B-U1 — unconfirmed</td></tr>
+      <tr><td><span class="deck-label">B-U3?</span></td><td><span class="deck-sec">Bow Sub-Deck 3 (possible)</span></td><td>Deepest bow level</td><td>Unconfirmed — may exist per available intel</td><td>Unknown</td></tr>
+    </tbody>
+  </table>
+
+  <!-- LEGEND -->
+  <div class="section-title">05 — Room & Area Legend</div>
+  <div class="legend-grid">
+    <div class="legend-item"><div class="legend-num" style="color:#e82020;">S1</div><div><div class="legend-title">Top Wheelhouse / Navigation Dome</div><div class="legend-desc">Stern tower apex. Radar dome, observation deck. Highest accessible point.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#e82020;">S2</div><div><div class="legend-title">Bridge Deck (Stern)</div><div class="legend-desc">Primary navigation and officer station. Communications equipment, windows forward.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#e82020;">S3</div><div><div class="legend-title">Control Room / Radar (Stern)</div><div class="legend-desc">Ship engine controls, speed/helm repeaters, radar consoles. Main operational deck.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#e82020;">S4</div><div><div class="legend-title">Stern Entrance / Lobby</div><div class="legend-desc">Main crew access point at stern. Staircase leads to two confirmed sub-deck levels below.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#ffffff;">B1</div><div><div class="legend-title">Bow Bridge / Control Room</div><div class="legend-desc">Forward control station. Navigation, comms. Possible server room on this level or adjacent.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#ffffff;">B2</div><div><div class="legend-title">Bow Entrance / Lobby</div><div class="legend-desc">Forward crew access. Life rings visible. Staircase leads 2–3 sub-deck levels below.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#888;">CA</div><div><div class="legend-title">Cargo Hold A</div><div class="legend-desc">Aft cargo section. Blue shipping containers. Serviced by Crane Mast A.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#888;">CB</div><div><div class="legend-title">Cargo Hold B</div><div class="legend-desc">Central cargo. Red containers stacked 2 high. Highest stack on vessel.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#888;">CC</div><div><div class="legend-title">Cargo Hold C</div><div class="legend-desc">Forward cargo section. Mixed containers. Serviced by Crane Mast B.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:rgba(180,30,30,0.6);">U?</div><div><div class="legend-title">Underground / Sub-Deck Levels</div><div class="legend-desc">2 confirmed at stern, 2–3 at bow. Access routes not yet mapped. Below main deck.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#666;">CR</div><div><div class="legend-title">Crane Masts (×2)</div><div class="legend-desc">Two bipod crane masts amidships with guy-wire rigging. Container loading/unloading.</div></div></div>
+    <div class="legend-item"><div class="legend-num" style="color:#666;">FN</div><div><div class="legend-title">Funnel / Stack</div><div class="legend-desc">Stern exhaust stack, actively emitting. Engine exhaust outlet.</div></div></div>
+  </div>
+
+  <div class="note-box">
+    <strong>⚠ INTEL GAP:</strong> Underground/sub-deck access routes for both the stern and bow entrances remain unconfirmed. Entry likely within lobby areas (S4, B2) but exact staircase/ladder positions require interior reconnaissance. Bow tower may contain a third sub-deck level (B-U3) — unconfirmed. Server room provisionally assigned to bow tower upper deck.
+  </div>
+
+  <div class="footer">
+    NOVAYA VOSTOK · HULL NV-2025 · BLUEPRINT REV 1.1 · TASK FORCE NIGHTWIRE · EST. 2025 · FOR TACTICAL USE ONLY
+  </div>
+
+</div>
+</body>
+</html>
